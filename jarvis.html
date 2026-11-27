@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>J.A.R.V.I.S. | Stark Industries</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b12;color:#f5f5f5;font-family:Arial,sans-serif}
+header{padding:20px;text-align:center;border-bottom:1px solid #54232a;color:#ff4054;letter-spacing:3px;font-weight:bold}
+main{max-width:650px;margin:auto;padding:22px}
+.status{text-align:center;color:#7ee6a0;font-size:12px}
+.reactor{width:145px;height:145px;margin:25px auto;border:3px solid #e63b4c;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 25px #e3263655;animation:pulse 2s infinite}
+.reactor span{font-size:55px;color:#ff4054}
+@keyframes pulse{50%{box-shadow:0 0 40px #e32636aa}}
+h1{text-align:center;font-size:27px}
+#chat{height:310px;overflow-y:auto;background:#111722;border:1px solid #293243;border-radius:12px;padding:14px}
+.msg{padding:12px;margin:9px 0;border-radius:10px;line-height:1.5;font-size:14px;white-space:pre-wrap}
+.bot{background:#202a3a;border-left:3px solid #e32636}
+.user{background:#382027;text-align:right}
+.controls{display:flex;gap:8px;margin-top:15px}
+input{min-width:0;flex:1;background:#151d29;color:white;border:1px solid #394456;border-radius:8px;padding:14px}
+button{background:#df2639;color:white;border:0;padding:13px;border-radius:8px;font-weight:bold;cursor:pointer}
+#mic{width:100%;margin-top:12px;padding:17px}
+.note{color:#929aaa;font-size:12px;text-align:center;line-height:1.6}
+</style>
+</head>
+<body>
+<header>STARK INDUSTRIES</header>
+<main>
+<div class="status" id="status">● SYSTEM ONLINE</div>
+<div class="reactor"><span>◉</span></div>
+<h1>J.A.R.V.I.S.</h1>
+<p class="note">JUST A RATHER VERY INTELLIGENT SYSTEM</p>
+<div id="chat"><div class="msg bot">J.A.R.V.I.S.: Merhaba. Ben J.A.R.V.I.S. Size nasıl yardımcı olabilirim?</div></div>
+<div class="controls"><input id="message" placeholder="JARVIS'e mesaj yaz..."><button id="send">GÖNDER</button></div>
+<button id="mic">🎙️ KONUŞ</button>
+<p class="note" id="info">Sesli kullanım için mikrofon izni gereklidir. Ses tanıma tarayıcı desteğine bağlıdır.</p>
+<p class="note">Bu ilk prototiptir; henüz internete bağlı bir yapay zekâ değildir.</p>
+</main>
+<script>
+const chat=document.getElementById("chat"),input=document.getElementById("message"),status=document.getElementById("status"),info=document.getElementById("info");
+function addMessage(text,type){const el=document.createElement("div");el.className="msg "+type;el.textContent=(type==="bot"?"J.A.R.V.I.S.: ":"SİZ: ")+text;chat.appendChild(el);chat.scrollTop=chat.scrollHeight}
+function speak(text){if(!("speechSynthesis"in window))return;speechSynthesis.cancel();const speech=new SpeechSynthesisUtterance(text);speech.lang="tr-TR";speech.rate=1;speech.pitch=1;speechSynthesis.speak(speech)}
+function answer(message){const q=message.toLocaleLowerCase("tr-TR");let reply;
+if(q.includes("merhaba")||q.includes("selam"))reply="Merhaba! Stark Industries sistemine hoş geldiniz.";
+else if(q.includes("adın")||q.includes("kimsin"))reply="Ben JARVIS. Stark Industries için geliştirilen kişisel asistan prototipiyim.";
+else if(q.includes("saat"))reply="Şu an saat "+new Date().toLocaleTimeString("tr-TR")+".";
+else if(q.includes("tarih"))reply="Bugünün tarihi "+new Date().toLocaleDateString("tr-TR")+".";
+else if(q.includes("nasılsın"))reply="Sistemlerim çalışıyor. Yardım etmeye hazırım.";
+else if(q.includes("yardım"))reply="Saat, tarih ve temel sohbet konularında yardımcı olabilirim.";
+else reply="Bu soruya henüz gelişmiş bir yapay zekâ bağlantım olmadığı için cevap veremiyorum. Bu özellik sonraki sürümde eklenecek.";
+addMessage(reply,"bot");speak(reply)}
+function send(){const text=input.value.trim();if(!text)return;addMessage(text,"user");input.value="";answer(text)}
+document.getElementById("send").onclick=send;input.addEventListener("keydown",e=>{if(e.key==="Enter")send()});
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+document.getElementById("mic").onclick=()=>{if(!SpeechRecognition){info.textContent="Tarayıcınız ses tanımayı desteklemiyor. Chrome deneyebilirsiniz.";return}
+const recognition=new SpeechRecognition();recognition.lang="tr-TR";recognition.interimResults=false;
+recognition.onstart=()=>{status.textContent="● LISTENING...";info.textContent="JARVIS sizi dinliyor..."};
+recognition.onresult=e=>{const text=e.results[0][0].transcript;input.value=text;addMessage(text,"user");input.value="";answer(text)};
+recognition.onerror=()=>{info.textContent="Mikrofon kullanılamadı. Tarayıcı izinlerini kontrol edin."};
+recognition.onend=()=>{status.textContent="● SYSTEM ONLINE"};recognition.start()};
+</script>
+</body>
+</html>
